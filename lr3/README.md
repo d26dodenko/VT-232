@@ -79,7 +79,7 @@ VT-232/
 ├── .github/workflows/ci.yml
 └── lr3/
     ├── README.md
-    ├── evidence/
+    ├── screenshots/
     └── Laba3_implementation/
         ├── backend/
         ├── frontend/
@@ -170,15 +170,15 @@ test('E2E-06 logout',async({page,request})=>{const u=await createUser(request);a
 
 #### E2E-01. Регистрация — PASS
 
-![Регистрация: переход на страницу входа](evidence/e2e-01.png)
+![Регистрация: переход на страницу входа](screenshots/e2e-01.png)
 
 #### E2E-02. Авторизация — PASS
 
-![Авторизация: главная страница после входа](evidence/e2e-02.png)
+![Авторизация: главная страница после входа](screenshots/e2e-02.png)
 
 #### E2E-03. Поиск товара — FAIL
 
-![Каталог: отсутствует элемент поиска](evidence/e2e-03.png)
+![Каталог: отсутствует элемент поиска](screenshots/e2e-03.png)
 
 В отчёте Playwright зафиксировано:
 
@@ -193,15 +193,15 @@ Received: <element(s) not found>
 
 #### E2E-04. Добавление товара в корзину — PASS
 
-![Товар в корзине](evidence/e2e-04.png)
+![Товар в корзине](screenshots/e2e-04.png)
 
 #### E2E-05. Оформление заказа — PASS
 
-![Подтверждение заказа](evidence/e2e-05.png)
+![Подтверждение заказа](screenshots/e2e-05.png)
 
 #### E2E-06. Выход из системы — PASS
 
-![Страница входа после выхода](evidence/e2e-06.png)
+![Страница входа после выхода](screenshots/e2e-06.png)
 
 ## 3. Пирамида тестирования
 
@@ -333,7 +333,7 @@ release:
 
 Ниже — скриншот повторного обычного запуска после демонстраций: unit уже прошёл, integration выполняется. Это снимок процесса, а не завершённого результата. Итоговые числа в таблице получены из ранее завершённого обычного прогона.
 
-![Обычный запуск CI](evidence/normal-running.png)
+![Обычный запуск CI](screenshots/normal-running.png)
 
 ### 4.4. Публикация отчётов
 
@@ -348,7 +348,7 @@ release:
 
 Для отчётов используется `if: always()`, поэтому артефакты доступны даже после падения проверок. Ниже приведён скриншот артефактов одного из ранних запусков; после успешного старта Integration и Chromium также получены оба отчёта Playwright, на основе которых составлены разделы 2 и 3.
 
-![Публикация артефактов GitHub Actions](evidence/artifacts-initial.png)
+![Публикация артефактов GitHub Actions](screenshots/artifacts-initial.png)
 
 ## 5. Экспериментальная проверка блокирующих quality gates
 
@@ -363,11 +363,11 @@ git push origin Miroshnik_EV_VT-232
 
 Фактический результат: 13 тестов, 12 успешных, 1 упавший; все четыре метрики покрытия — 100%. Job `unit` завершилась с кодом 1. `integration`, `e2e`, `build` и `release` пропущены.
 
-![Лог падения unit-теста: 12 pass, 1 fail, coverage 100%](evidence/unit-fail-log.png)
+![Лог падения unit-теста: 12 pass, 1 fail, coverage 100%](screenshots/unit-fail-log.png)
 
-![Провал шага Unit tests and coverage gate](evidence/unit-fail-step.png)
+![Провал шага Unit tests and coverage gate](screenshots/unit-fail-step.png)
 
-![Unit failure, последующие стадии skipped](evidence/unit-fail-pipeline.png)
+![Unit failure, последующие стадии skipped](screenshots/unit-fail-pipeline.png)
 
 ### 5.2. Покрытие ниже 80% → failure
 
@@ -389,9 +389,9 @@ git push origin Miroshnik_EV_VT-232
 
 TAP-итог содержит `pass 2`, `fail 0` (включая запись о тестовом файле). Несмотря на отсутствие падений утверждений, c8 выводит ошибки нарушения всех четырёх порогов и завершает job с кодом 1. Последующие зависимые стадии не запускаются.
 
-![Coverage ниже 80%, сообщения c8 о нарушении порогов](evidence/coverage-fail-log.png)
+![Coverage ниже 80%, сообщения c8 о нарушении порогов](screenshots/coverage-fail-log.png)
 
-![Блокировка сборки из-за недостаточного покрытия](evidence/coverage-fail-pipeline.png)
+![Блокировка сборки из-за недостаточного покрытия](screenshots/coverage-fail-pipeline.png)
 
 ### 5.3. Критические уязвимости → failure
 
@@ -408,7 +408,7 @@ TAP-итог содержит `pass 2`, `fail 0` (включая запись о
 
 Скрипт [security.cjs](Laba3_implementation/lab/scripts/security.cjs) проверяет поле `metadata.vulnerabilities.critical` и завершает работу с ненулевым кодом при положительном значении. Job `security` действительно завершилась ошибкой; искусственная подмена отчёта для демонстрации не потребовалась.
 
-![Обычный прогон с ошибкой security и заблокированной сборкой](evidence/security-block-pipeline.png)
+![Обычный прогон с ошибкой security и заблокированной сборкой](screenshots/security-block-pipeline.png)
 
 На данном раннем прогоне Security блокировал также Integration. После разделения диагностических тестов и проверок сборки Integration и E2E выполняются независимо от security, но build и release остаются заблокированными.
 
@@ -416,7 +416,7 @@ TAP-итог содержит `pass 2`, `fail 0` (включая запись о
 
 ESLint обнаружил 9 ошибок и 0 предупреждений: восемь использований `any` (`api.ts` — 6, `Login.tsx` — 1, `Signup.tsx` — 1) и одну неиспользуемую переменную `error` в `Product.tsx`. Источник: артефакт `lint-report` в GitHub Actions.
 
-![Ошибки ESLint и ненулевой код Security](evidence/lint-security-annotations.png)
+![Ошибки ESLint и ненулевой код Security](screenshots/lint-security-annotations.png)
 
 ### 5.5. Возврат к штатному режиму
 

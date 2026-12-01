@@ -1,0 +1,179 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: 'Gate demonstration (critical uses synthetic audit report)'
+        type: choice
+        default: normal
+        options: [normal, unit-fail, low-coverage, critical]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    env:
+      LAB_DEMO: ${{ inputs.demo || 'normal' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm --prefix backend install --no-audit --no-fund
+      - name: Unit tests and coverage gate (80%)
+        shell: bash
+        run: |
+          mkdir -p lab/reports
+          if [ "$LAB_DEMO" = low-coverage ]; then
+            npm run test:coverage-demo 2>&1 | tee lab/reports/unit.log
+          else
+            npm run test:unit 2>&1 | tee lab/reports/unit.log
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-and-coverage
+          path: |
+            lab/reports/unit.log
+            lab/reports/coverage/
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix frontend install --no-audit --no-fund
+      - name: Lint unchanged frontend
+        shell: bash
+        run: |
+          mkdir -p lab/reports
+          npm run lint 2>&1 | tee lab/reports/lint.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: lab/reports/lint.log
+  security:
+    runs-on: ubuntu-latest
+    env:
+      LAB_DEMO: ${{ inputs.demo || 'normal' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm --prefix frontend install --no-audit --no-fund
+      - run: npm --prefix backend install --no-audit --no-fund
+      - name: Critical npm dependency gate
+        run: npm run security
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-report
+          path: lab/reports/security/
+  integration:
+    needs: [unit, security]
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/lab3_integration
+      PORT: 5000
+      JWT_SECRET: local-ci-test-secret-not-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm --prefix backend install --no-audit --no-fund
+      - name: Seed and start local API
+        run: |
+          mkdir -p lab/reports
+          node lab/scripts/seed.cjs
+          (cd backend && node index.js) > lab/reports/backend.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5000/api/products && exit 0; sleep 2; done
+          cat lab/reports/backend.log; exit 1
+      - run: npm run test:integration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-report
+          path: lab/reports/
+  e2e:
+    needs: integration
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/lab3_e2e
+      PORT: 5000
+      JWT_SECRET: local-ci-test-secret-not-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm --prefix backend install --no-audit --no-fund
+      - run: npm --prefix frontend install --no-audit --no-fund
+      - name: Start isolated shop
+        run: |
+          mkdir -p lab/reports
+          node lab/scripts/seed.cjs
+          (cd backend && node index.js) > lab/reports/backend.log 2>&1 &
+          (cd frontend && npm run dev -- --host 127.0.0.1 --port 5173 --strictPort) > lab/reports/frontend.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/api/products >/dev/null && curl -fsS http://127.0.0.1:5173/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat lab/reports/backend.log lab/reports/frontend.log; exit 1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: lab/reports/
+  build:
+    needs: [lint, unit, security, integration, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix frontend install --no-audit --no-fund
+      - run: npm --prefix frontend run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist/
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: release/

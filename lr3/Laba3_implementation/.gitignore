@@ -1,0 +1,9 @@
+node_modules/
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+lab/reports/
+coverage/
+.nyc_output/
+**/dist/

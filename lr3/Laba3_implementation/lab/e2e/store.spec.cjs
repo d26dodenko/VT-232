@@ -1,0 +1,11 @@
+const {test,expect}=require('@playwright/test');
+const {PRODUCT,user}=require('../support/data.cjs');
+const {redirectAPI,SignupPage,LoginPage,ProductsPage,CartPage,CheckoutPage,NavbarPage,createUser}=require('../support/pages.cjs');
+test.beforeEach(async({page})=>{await redirectAPI(page);});
+test.afterEach(async({page},info)=>{if(!page.isClosed()) await info.attach('browser-screenshot',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});});
+test('E2E-01 registration',async({page})=>{await new SignupPage(page).register(user());});
+test('E2E-02 login',async({page,request})=>{const u=await createUser(request);await new LoginPage(page).login(u);});
+test('E2E-03 search by title and no results',async({page})=>{const products=new ProductsPage(page);await products.open();await products.search(PRODUCT);await expect(page.getByRole('heading',{name:PRODUCT,exact:true})).toBeVisible();await products.search('not-existing-product-123');await expect(page.getByRole('heading',{name:PRODUCT,exact:true})).toHaveCount(0);});
+test('E2E-04 add to cart',async({page,request})=>{const u=await createUser(request);await new LoginPage(page).login(u);const products=new ProductsPage(page);await products.open();await products.add();await new CartPage(page).open();});
+test('E2E-05 place order',async({page,request})=>{const u=await createUser(request);await new LoginPage(page).login(u);const products=new ProductsPage(page);await products.open();await products.add();const cart=new CartPage(page);await cart.open();await cart.checkout();await new CheckoutPage(page).submit(u);});
+test('E2E-06 logout',async({page,request})=>{const u=await createUser(request);await new LoginPage(page).login(u);await page.goto('/products');await new NavbarPage(page).logout();});

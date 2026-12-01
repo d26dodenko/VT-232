@@ -38,8 +38,29 @@ class CheckoutPage {
   async submit(u){const p=this.page;await expect(p.getByText(/Total:/)).toContainText('25');const fields={firstName:'Lab',lastName:'Tester',email:u.email,address:'Test Address',city:'Test City',pinCode:'12345'};for(const [name,value] of Object.entries(fields))await p.locator(`input[name=${name}]`).fill(value);const result=p.waitForResponse(r=>r.url().includes('/api/orders/create')&&r.request().method()==='POST');await p.getByRole('button',{name:'Place Order'}).click();expect((await result).status()).toBe(201);await expect(p).toHaveURL(/\/placed$/);await expect(p.getByRole('heading',{name:'Order Placed Successfully!'})).toBeVisible();await expect(p.getByText(PRODUCT,{exact:true})).toBeVisible();}
 }
 class NavbarPage {
-await expect(this.page.getByRole('navigation').getByRole('link',{name:'Login',exact:true})).toBeVisible();  constructor(page){this.page=page;}
-  async logout(){await this.page.getByRole('button',{name:'Logout',exact:true}).click();await expect(this.page).toHaveURL(/\/login$/);await expect.poll(()=>this.page.evaluate(()=>localStorage.getItem('token'))).toBeNull();}
+  constructor(page) {
+    this.page = page;
+  }
+
+  async logout() {
+    await this.page.getByRole('button', {
+      name: 'Logout',
+      exact: true
+    }).click();
+
+    await expect(this.page).toHaveURL(/\/login$/);
+
+    await expect.poll(() =>
+      this.page.evaluate(() => localStorage.getItem('token'))
+    ).toBeNull();
+
+    await expect(
+      this.page.getByRole('navigation').getByRole('link', {
+        name: 'Login',
+        exact: true
+      })
+    ).toBeVisible();
+  }
 }
 async function createUser(request){const u=user();const res=await request.post(API+'/users/register',{data:u});expect(res.status()).toBe(200);return u;}
 module.exports={redirectAPI,SignupPage,LoginPage,ProductsPage,CartPage,CheckoutPage,NavbarPage,createUser};

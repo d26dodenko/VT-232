@@ -1,7 +1,9 @@
-name: CI
+name: Lab 3 - Miroshnik_EV_VT-232
 on:
   push:
+    branches: [Miroshnik_EV_VT-232]
   pull_request:
+    branches: [main, Miroshnik_EV_VT-232]
   workflow_dispatch:
     inputs:
       demo:
@@ -11,11 +13,16 @@ on:
         options: [normal, unit-fail, low-coverage, critical]
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
+    working-directory: lr3/Laba3_implementation
 jobs:
   unit:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Miroshnik_EV_VT-232') || (github.event_name == 'pull_request' && (github.head_ref == 'Miroshnik_EV_VT-232' || github.base_ref == 'Miroshnik_EV_VT-232'))
     runs-on: ubuntu-latest
     env:
-      LAB_DEMO: ${{ inputs.demo || 'normal' }}
+      LAB_DEMO: ${{ inputs.demo || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:unit-fail]') && 'unit-fail') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:low-coverage]') && 'low-coverage') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:critical]') && 'critical') || 'normal' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,9 +44,10 @@ jobs:
         with:
           name: unit-and-coverage
           path: |
-            lab/reports/unit.log
-            lab/reports/coverage/
+            lr3/Laba3_implementation/lab/reports/unit.log
+            lr3/Laba3_implementation/lab/reports/coverage/
   lint:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Miroshnik_EV_VT-232') || (github.event_name == 'pull_request' && (github.head_ref == 'Miroshnik_EV_VT-232' || github.base_ref == 'Miroshnik_EV_VT-232'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,11 +64,12 @@ jobs:
         if: always()
         with:
           name: lint-report
-          path: lab/reports/lint.log
+          path: lr3/Laba3_implementation/lab/reports/lint.log
   security:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Miroshnik_EV_VT-232') || (github.event_name == 'pull_request' && (github.head_ref == 'Miroshnik_EV_VT-232' || github.base_ref == 'Miroshnik_EV_VT-232'))
     runs-on: ubuntu-latest
     env:
-      LAB_DEMO: ${{ inputs.demo || 'normal' }}
+      LAB_DEMO: ${{ inputs.demo || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:unit-fail]') && 'unit-fail') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:low-coverage]') && 'low-coverage') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:critical]') && 'critical') || 'normal' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -75,7 +84,7 @@ jobs:
         if: always()
         with:
           name: security-report
-          path: lab/reports/security/
+          path: lr3/Laba3_implementation/lab/reports/security/
   integration:
     needs: [unit, security]
     runs-on: ubuntu-latest
@@ -109,7 +118,7 @@ jobs:
         if: always()
         with:
           name: integration-report
-          path: lab/reports/
+          path: lr3/Laba3_implementation/lab/reports/
   e2e:
     needs: integration
     runs-on: ubuntu-latest
@@ -149,7 +158,7 @@ jobs:
         if: always()
         with:
           name: e2e-report
-          path: lab/reports/
+          path: lr3/Laba3_implementation/lab/reports/
   build:
     needs: [lint, unit, security, integration, e2e]
     runs-on: ubuntu-latest
@@ -163,9 +172,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-build
-          path: frontend/dist/
+          path: lr3/Laba3_implementation/frontend/dist/
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Miroshnik_EV_VT-232'
     needs: build
     runs-on: ubuntu-latest
     steps:

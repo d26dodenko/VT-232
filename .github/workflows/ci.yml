@@ -20,7 +20,7 @@ defaults:
 jobs:
   unit:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Miroshnik_EV_VT-232') || (github.event_name == 'pull_request' && (github.head_ref == 'Miroshnik_EV_VT-232' || github.base_ref == 'Miroshnik_EV_VT-232'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       LAB_DEMO: ${{ inputs.demo || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:unit-fail]') && 'unit-fail') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:low-coverage]') && 'low-coverage') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:critical]') && 'critical') || 'normal' }}
     steps:
@@ -48,7 +48,7 @@ jobs:
             lr3/Laba3_implementation/lab/reports/coverage/
   lint:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Miroshnik_EV_VT-232') || (github.event_name == 'pull_request' && (github.head_ref == 'Miroshnik_EV_VT-232' || github.base_ref == 'Miroshnik_EV_VT-232'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,7 +67,7 @@ jobs:
           path: lr3/Laba3_implementation/lab/reports/lint.log
   security:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Miroshnik_EV_VT-232') || (github.event_name == 'pull_request' && (github.head_ref == 'Miroshnik_EV_VT-232' || github.base_ref == 'Miroshnik_EV_VT-232'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       LAB_DEMO: ${{ inputs.demo || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:unit-fail]') && 'unit-fail') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:low-coverage]') && 'low-coverage') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[lab3:critical]') && 'critical') || 'normal' }}
     steps:
@@ -89,7 +89,7 @@ jobs:
     # Run isolated test diagnostics after unit tests, even when security fails.
     # Security remains a mandatory dependency of build, and therefore release.
     needs: [unit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mongo:
         image: mongo:7
@@ -123,7 +123,7 @@ jobs:
           path: lr3/Laba3_implementation/lab/reports/
   e2e:
     needs: integration
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mongo:
         image: mongo:7
@@ -163,7 +163,7 @@ jobs:
           path: lr3/Laba3_implementation/lab/reports/
   build:
     needs: [lint, unit, security, integration, e2e]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -178,7 +178,7 @@ jobs:
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/Miroshnik_EV_VT-232'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         with:

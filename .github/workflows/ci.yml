@@ -86,7 +86,9 @@ jobs:
           name: security-report
           path: lr3/Laba3_implementation/lab/reports/security/
   integration:
-    needs: [unit, security]
+    # Run isolated test diagnostics after unit tests, even when security fails.
+    # Security remains a mandatory dependency of build, and therefore release.
+    needs: [unit]
     runs-on: ubuntu-latest
     services:
       mongo:

@@ -1,8 +1,8 @@
 {
   "name": "lab3-testing", "private": true,
   "scripts": {
-    "test:unit": "c8 --all --include=backend/middleware/authentication.js --include=backend/controller/ProductController.js --reporter=text --reporter=html --reporter=lcov --reporter=json-summary --reports-dir=lab/reports/coverage --check-coverage --lines=80 --branches=80 --functions=80 --statements=80 node --test lab/unit/*.test.cjs",
-    "test:coverage-demo": "c8 --all --include=backend/middleware/authentication.js --include=backend/controller/ProductController.js --reporter=text --reporter=html --reporter=lcov --reporter=json-summary --reports-dir=lab/reports/coverage --check-coverage --lines=80 --branches=80 --functions=80 --statements=80 node --test --test-name-pattern=missing-token lab/unit/*.test.cjs",
+    "test:unit": "c8 --all --include=backend/middleware/authentication.js --include=backend/controller/ProductController.js --reporter=text --reporter=html --reporter=lcov --reporter=json-summary --reports-dir=lab/reports/coverage --check-coverage --lines=100 --branches=80 --functions=80 --statements=80 node --test lab/unit/*.test.cjs",
+    "test:coverage-demo": "c8 --all --include=backend/middleware/authentication.js --include=backend/controller/ProductController.js --reporter=text --reporter=html --reporter=lcov --reporter=json-summary --reports-dir=lab/reports/coverage --check-coverage --lines=100 --branches=80 --functions=80 --statements=80 node --test --test-name-pattern=missing-token lab/unit/*.test.cjs",
     "test:integration": "playwright test --project=integration",
     "test:e2e": "playwright test --project=e2e",
     "lint": "npm --prefix frontend run lint",

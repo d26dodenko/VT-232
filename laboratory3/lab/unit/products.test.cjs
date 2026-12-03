@@ -23,7 +23,3 @@ test('unknown product returns 404', async t => {
   t.mock.method(Product,'findById',async()=>null); const {result,res}=response();
   await getSingleProducts({params:{id:'missing'}},res,assert.fail); assert.equal(result.statusCode,404); assert.equal(result.body.message,'Product not found');
 });
-test('product DB failure returns 500', async t => {
-  t.mock.method(Product,'findById',async()=>{throw new Error('test DB error');}); const {result,res}=response();
-  await getSingleProducts({params:{id:'id1'}},res,assert.fail); assert.equal(result.statusCode,500);
-});

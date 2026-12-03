@@ -104,13 +104,17 @@ E2E-06.
 Тест зафиксировал это несоответствие через ошибку `Catalog must have a search control`.
 
 HTML-отчёт Playwright: общий список тестов.
+
 ![img_2.png](assets/img_21.png)
 
 Детали E2E-03: ERROR
+
 ![img_3.png](assets/img_22.png)
 
 Детали E2E-01: PASS
+
 ![img_4.png](assets/img_23.png)
+
 ---
 
 ## 3. Пирамида тестирования
@@ -179,56 +183,82 @@ HTML-отчёт Playwright: общий список тестов.
 
 ---
 
-## 4. CI/CD и quality gates
+# 4. CI/CD и quality gates
 
-### 4.1. Структура пайплайна
+Конфигурация GitHub Actions: [.github/workflows/ci.yml](../.github/workflows/ci.yml). Репозиторий: `VT-232`,
+ветка
+`VitaliyKurbanov-All`. [История запусков CI](https://github.com/d26dodenko/VT-232/actions/workflows/ci.yml?query=branch%3AVitaliyKurbanov-All).
 
-Конфигурация GitHub Actions: `.github/workflows/ci.yml`.
+## 4.1. Структура пайплайна
 
 ```
 Push / Pull Request
        │
-       ├─> Unit + Coverage ──> Integration ──> E2E ──┐
-       ├─> Lint ─────────────────────────────────────┤
-       └─> Security ─────────────────────────────────┤
-                                                     
+       ├──> Unit + Coverage ──> Integration ──> E2E ──┐
+       ├──> Lint ─────────────────────────────────────┤
+       └──> Security ─────────────────────────────────┤
+                                                      |
                                                    Build
-                                                     |
-                                                Release candidate
 ```
 
-Unit, lint и security запускаются параллельно при push в ветку и при pull request. Integration зависит от unit; E2E — от
-integration. Build зависит от всех пяти проверок. Никакая сборка или публикация кандидата релиза не выполняется при
-нарушении любого gate.
+Unit, lint и security запускаются параллельно при push в ветку `VitaliyKurbanov-All` и при pull request с участием этой
+ветки, направленном в `main` или в саму ветку лабораторной. Integration зависит от unit; E2E — от integration. Lint и
+security выполняются независимо от диагностической цепочки тестов, чтобы выявить максимум дефектов в изолированном
+окружении. Build зависит от всех пяти проверок. Никакая сборка не выполняется при нарушении любого gate.
 
-### 4.2. Механизмы блокировки
+Ключевые параметры конфигурации:
 
-| Gate              | Условие успеха                 | Механизм                                                                      |
-|-------------------|--------------------------------|-------------------------------------------------------------------------------|
-| Unit              | Все тесты успешны              | Ненулевой код `node --test` блокирует зависимые jobs                          |
-| Coverage          | Каждая из четырёх метрик ≥ 80% | `c8 --check-coverage --lines=80 --branches=80 --functions=80 --statements=80` |
-| Lint              | Нет ошибок ESLint              | Ненулевой код `npm run lint` блокирует build                                  |
-| Security          | Нет critical уязвимостей       | `npm audit` и проверка `metadata.vulnerabilities.critical`                    |
-| Integration / E2E | Все сценарии успешны           | Ненулевой код Playwright и зависимости `needs`                                |
+```yaml
+on:
+  push:
+    branches: [ "VitaliyKurbanov-All" ]
+  pull_request:
+    branches: [ "main", "VitaliyKurbanov-All" ]
 
-Вместо указанных в задании Python-инструментов Bandit/Safety используется `npm audit`, соответствующий стеку Node.js.
+defaults:
+  run:
+    shell: bash
+    working-directory: laboratory3
+```
 
-### 4.3. Фактический результат обычного прогона
+Фрагмент зависимостей jobs:
 
-| Job         | Результат | Причина / показатель                         |
-|-------------|-----------|----------------------------------------------|
-| Unit        | PASS      | 13/13, coverage 100% по выбранным модулям    |
-| Integration | PASS      | 6/6                                          |
-| E2E         | FAIL      | 5/6; отсутствует поиск товара                |
-| Lint        | FAIL      | 9 ошибок исходного frontend                  |
-| Security    | FAIL      | 5 критических записей в аудитах зависимостей |
-| Build       | ️ SKIPPED | Не выполнены обязательные проверки           |
-| Release     | ️ SKIPPED | Build не выполнен                            |
+```yaml
+integration:
+  needs: unit
+e2e:
+  needs: integration
+build:
+  needs: [ lint, unit, security, integration, e2e ]
+```
 
-**Итого: 24 из 25 автоматизированных тестов (96%) успешны.** Lint и security — отдельные проверки, не входящие в число
-25 тестов. Красный статус всего CI соответствует обнаруженным проблемам и работе блокирующих gates.
+## 4.2. Механизмы блокировки
 
-### 4.4. Публикация отчётов
+| Gate              | Условие успеха                        | Механизм                                                                                  |
+|-------------------|---------------------------------------|-------------------------------------------------------------------------------------------|
+| Unit              | Все тесты успешны                     | Ненулевой код `node --test` блокирует зависимые jobs                                      |
+| Coverage          | Каждая из четырёх метрик ≥ 80%        | `c8 --check-coverage --lines=80 --branches=80 --functions=80 --statements=80`             |
+| Lint              | Нет ошибок ESLint                     | Ненулевой код `npm run lint` блокирует build                                              |
+| Security          | Нет critical уязвимостей зависимостей | `npm audit` и проверка `metadata.vulnerabilities.critical`; ненулевой код при обнаружении |
+| Integration / E2E | Все сценарии успешны                  | Ненулевой код Playwright и зависимости `needs`                                            |
+
+## 4.3. Фактический результат обычного прогона
+
+| Job         | Результат | Причина / показатель                               |
+|-------------|-----------|----------------------------------------------------|
+| Unit        | PASS      | 13/13, coverage 100% по выбранным модулям          |
+| Lint        | PASS      | Ошибок ESLint не обнаружено                        |
+| Security    | PASS      | Ошибок не обнаружено                               |
+| Integration | PASS      | 6/6                                                |
+| E2E         | FAIL      | 5/6; отсутствует поиск товара                      |
+| Build       | SKIPPED   | Не выполнены обязательные проверки (security, e2e) |
+
+![img_1.png](assets/img_28.png)
+
+Итого: 24 из 25 автоматизированных тестов (96%) успешны. Lint и security — отдельные проверки, не входящие в число 25
+тестов. Красный статус всего CI соответствует обнаруженным проблемам и работе блокирующих gates.
+
+## 4.4. Публикация отчётов
 
 | Артефакт             | Содержимое                                   | Наличие                           |
 |----------------------|----------------------------------------------|-----------------------------------|
@@ -241,3 +271,80 @@ integration. Build зависит от всех пяти проверок. Ни�
 
 ---
 
+# 5. Экспериментальная проверка блокирующих quality gates
+
+## 5.1. Падение unit-теста → build skipped
+
+```bash
+git add lab/unit/auth.test.cjs
+git commit -m "Демонстрация Unit quality gate"
+git push origin VitaliyKurbanov-All
+```
+
+![img.png](assets/img_26.png)
+
+## 5.2. Покрытие ниже 80% → failure
+
+Порог покрытия задан в команде `test:unit` через параметры c8:
+
+```bash
+--check-coverage --lines=80 --branches=80 --functions=80 --statements=80
+```
+
+Для демонстрации временно повышу порог и удалю 1 из тестов
+
+```bash
+git add package.json
+git commit -m "Демонстрация Coverage quality gate"
+git push origin VitaliyKurbanov-All
+```
+
+![img_2.png](assets/img_27.png)
+
+## 5.3. Критические уязвимости → failure
+
+В обычном прогоне выполнен реальный аудит зависимостей frontend, backend и инструментов тестирования. Получены следующие
+результаты:
+
+| Компонент                | Critical |
+|--------------------------|----------|
+| Frontend                 | 2        |
+| Backend                  | 3        |
+| Инструменты тестирования | 0        |
+| **Всего**                | **5**    |
+
+Скрипт `lab/scripts/security.cjs` проверяет поле `metadata.vulnerabilities.critical` и завершает работу с ненулевым
+кодом при положительном значении. Job `security` действительно завершился ошибкой; искусственная подмена отчёта для
+демонстрации не потребовалась.
+
+## 5.4. Lint
+
+![img_1.png](assets/img_30.png)
+
+ESLint не обнаружил ошибок в исходном коде frontend при текущей конфигурации. Job `lint` завершился успешно.
+
+## 5.5. Поиск товара → failure
+
+Тест E2E-03 (поиск товара) упал с ошибкой `Catalog must have a search control`. В базовой версии приложения Edgistify
+отсутствует элемент поиска в каталоге. Тест зафиксировал это несоответствие. Job `e2e` завершился с кодом 1, job
+`build` перешёл в статус `skipped`.
+
+![img_3.png](assets/img_32.png)
+
+## 5.6. Возврат к штатному режиму.
+
+После демонстраций откатываю временные изменения и отправить коммит без искусственных падений. Запускается полный набор
+unit-тестов, без искусственных падений и изменения порога покрытия. Блокировки из-за
+реальных дефектов сохраняются
+
+![img_2.png](assets/img_31.png)
+
+## 5.7. Badge и branch protection
+
+Badge статуса CI добавлен в начало настоящего README и привязан к ветке `VitaliyKurbanov-All`:
+
+![img.png](assets/img_29.png)
+
+```markdown
+![CI/CD Status](https://github.com/d26dodenko/VT-232/actions/workflows/ci.yml/badge.svg?branch=VitaliyKurbanov-All)
+```

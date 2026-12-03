@@ -87,6 +87,8 @@ jobs:
       - run: echo "MONGO_URI=mongodb://127.0.0.1:27017/lab3_test" > backend/.env
       - run: echo "JWT_SECRET=lab3_test_secret_key_2026" >> backend/.env
       - run: echo "PORT=5000" >> backend/.env
+      # ЗАПУСКАЕМ SEED ПЕРЕД ТЕСТАМИ
+      - run: MONGO_URI=mongodb://127.0.0.1:27017/lab3_test node lab/scripts/seed.cjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:integration
       - uses: actions/upload-artifact@v4
@@ -111,10 +113,11 @@ jobs:
       - run: npm install
       - run: cd backend && npm install
       - run: cd frontend && npm install
-      # Создаем .env ДО установки Playwright
       - run: echo "MONGO_URI=mongodb://127.0.0.1:27017/lab3_test" > backend/.env
       - run: echo "JWT_SECRET=lab3_test_secret_key_2026" >> backend/.env
       - run: echo "PORT=5000" >> backend/.env
+      # ЗАПУСКАЕМ SEED ПЕРЕД ТЕСТАМИ
+      - run: MONGO_URI=mongodb://127.0.0.1:27017/lab3_test node lab/scripts/seed.cjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4

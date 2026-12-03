@@ -20,7 +20,7 @@ module.exports = defineConfig({
 
   webServer: [
     {
-      command: 'cd backend && npm run dev',
+      command: 'cd backend && node index.js',
       port: 5000,
       timeout: 120000,
       reuseExistingServer: !process.env.CI,

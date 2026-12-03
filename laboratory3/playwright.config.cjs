@@ -22,13 +22,13 @@ module.exports = defineConfig({
     {
       command: 'cd backend && node index.js',
       port: 5000,
-      timeout: 120000,
+      timeout: 180000,
       reuseExistingServer: !process.env.CI,
     },
     {
       command: 'cd frontend && npm run dev',
       port: 5173,
-      timeout: 120000,
+      timeout: 180000,
       reuseExistingServer: !process.env.CI,
     }
   ],

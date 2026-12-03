@@ -59,7 +59,7 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: cd backend && npm install
-      - run: cd ../frontend && npm install
+      - run: cd frontend && npm install
       - run: npm run security
         continue-on-error: true
       - uses: actions/upload-artifact@v4
@@ -83,7 +83,7 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: cd backend && npm install
-      - run: cd ../frontend && npm install
+      - run: cd frontend && npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run test:integration
       - uses: actions/upload-artifact@v4
@@ -107,7 +107,7 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: cd backend && npm install
-      - run: cd ../frontend && npm install
+      - run: cd frontend && npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4

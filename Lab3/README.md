@@ -154,7 +154,7 @@ Push / Pull Request
 
 **Отображение badge статуса CI в шапке README.md и настройки защиты ветки main (Branch protection rules)**
 
-![Badge и Branch Protection](Lab3/assets/08_badge_and_protection.png)
+![Badge и Branch Protection](Lab3/assets/08_badge.png)
 ---
 ## 5. Экспериментальная проверка блокирующих quality gates
 ### 5.1. Падение unit-теста → build имеет статус skipped
@@ -172,9 +172,12 @@ Push / Pull Request
 ![Coverage ниже 80%](Lab3/assets/10_coverage_fail.png)
 
 ### 5.3. Критическая уязвимость → провал пайплайна
-При выявлении критической уязвимости (critical > 0) проверка безопасности завершается с кодом 1 и блокирует
-дальнейшее выполнение пайплайна.
 
+При проверке зависимостей фронтенда (`Lab3/frontend`) обнаружена уязвимость уровня **critical** в пакете `form-data` (`4.0.0 - 4.0.5`, путь `node_modules/form-data`):
+- небезопасная генерация boundary (`GHSA-fjxv-7rqg-78g4`);
+- CRLF-инъекция через неэкранированные имена полей и файлов multipart (`GHSA-hmw2-7cc7-3qxx`).
+
+При проверке отчёта аудита по полю `metadata.vulnerabilities.critical` (`critical > 0`) шаг проверки безопасности завершается с ненулевым кодом возврата и блокирует дальнейшее выполнение пайплайна (в частности, стадию `build` и последующие этапы).
 ![Критическая уязвимость](Lab3/assets/11_security_fail.png)
 
 ### 5.4. Возврат к штатному режиму

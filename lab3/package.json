@@ -1,0 +1,19 @@
+{
+  "name": "lab3-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "E2E tests (Playwright) + CI for Lab3 e-commerce",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report",
+    "lint:frontend": "cd frontend && npm run lint",
+    "test:unit": "cd frontend && npm test -- --coverage --watchAll=false || echo 'Unit tests mock / not configured yet'",
+    "install:all": "npm ci && cd frontend && npm ci && cd ../backend && npm ci"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

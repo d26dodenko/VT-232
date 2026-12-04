@@ -18,7 +18,13 @@ jobs:
         with:
           node-version: "22"
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          if [ -f backend/package-lock.json ]; then
+            npm --prefix backend ci
+          else
+            npm --prefix backend install --no-audit --no-fund
+          fi
       - name: Run linter
         run: npm run lint
       - name: Run unit tests and enforce >= 80% coverage
@@ -86,9 +92,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install test dependencies, frontend and Chromium
+      - name: Install test dependencies, backend, frontend and Chromium
         run: |
           npm ci
+          if [ -f backend/package-lock.json ]; then
+            npm --prefix backend ci
+          else
+            npm --prefix backend install --no-audit --no-fund
+          fi
           npm --prefix frontend ci
           npx playwright install --with-deps chromium
       - name: Run integration tests

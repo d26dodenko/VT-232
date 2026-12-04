@@ -10,9 +10,10 @@ export interface SignupPayload extends AuthCredentials {
 }
 
 export interface CartItemPayload {
-  userId: string;
+  userId: string | null;
   productId: string;
-  images: string[];
+  images?: string[];
+  img1?: string;
   title: string;
   price: number;
   quantity: number;

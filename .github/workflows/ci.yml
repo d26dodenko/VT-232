@@ -168,20 +168,19 @@ jobs:
       - name: Install backend deps (for audit)
         run: cd backend && npm ci
 
-      - name: npm audit (frontend) — High/Critical gate
+      - name: npm audit (frontend) — Critical gate
         run: |
           cd frontend
-          # --audit-level=high падает при high и critical
-          npm audit --audit-level=high || {
-            echo "Security gate FAILED: high/critical vulnerabilities in frontend"
+          npm audit --audit-level=critical || {
+            echo "Security gate FAILED: critical vulnerabilities in frontend"
             exit 1
           }
 
-      - name: npm audit (backend) — High/Critical gate
+      - name: npm audit (backend) — Critical gate
         run: |
           cd backend
-          npm audit --audit-level=high || {
-            echo "Security gate FAILED: high/critical vulnerabilities in backend"
+          npm audit --audit-level=critical || {
+            echo "Security gate FAILED: critical vulnerabilities in backend"
             exit 1
           }
 

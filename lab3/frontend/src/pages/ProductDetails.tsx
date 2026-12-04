@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { addToCart, getProductById } from "../api/api";
+import { addToCart, getProductById, CartItemPayload } from "../api/api";
 import { toast } from "react-toastify";
 
 interface Product {
   _id: string;
-  images:string
+  images: string[] | string;
   title: string;
-  img1:string;
-  title2: string;
+  img1?: string;
+  title2?: string;
   price: number;
   description: string;
   reviews: string;
@@ -16,6 +16,17 @@ interface Product {
   originalPrice: number;
   discount: number;
 }
+
+const normalizeImages = (images: string[] | string | undefined, img1?: string): string[] => {
+  if (Array.isArray(images)) {
+    const valid = images.filter((item): item is string => typeof item === "string" && item.length > 0);
+    if (valid.length > 0) return valid;
+  } else if (typeof images === "string" && images.length > 0) {
+    return [images];
+  }
+
+  return img1 ? [img1] : [];
+};
 
 const ProductDetails: React.FC = () => {
   const [product, setProduct] = useState<Product | null>(null);
@@ -40,7 +51,7 @@ const ProductDetails: React.FC = () => {
       }
     };
 
-    fetchProduct();
+    void fetchProduct();
   }, [id, navigate]);
 
   if (loading) {
@@ -55,16 +66,19 @@ const ProductDetails: React.FC = () => {
     return <p className="text-center text-gray-500">Product not found</p>;
   }
 
+  const imageList = normalizeImages(product.images, product.img1);
+  const primaryImage = imageList[0] ?? "";
+
   const handleAddToCart = async () => {
     if (!selectedSize) {
       toast.error("Please select a size before adding to cart.");
       return;
     }
 
-    const payload = {
+    const payload: CartItemPayload = {
       userId,
       productId: product._id,
-      img1: product.img1,
+      images: imageList,
       title: product.title,
       price: product.price,
       quantity,
@@ -85,7 +99,7 @@ const ProductDetails: React.FC = () => {
         {/* Left Side - Product Image */}
         <div className="w-full lg:w-6/12">
           <img
-           src={product.images[0]}
+            src={primaryImage}
             alt={product.title}
             className="w-80 rounded-lg shadow-md"
           />

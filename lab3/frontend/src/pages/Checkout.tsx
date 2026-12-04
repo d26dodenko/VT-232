@@ -1,14 +1,16 @@
 import { useEffect, useState, ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { createOrder, getCartItems } from "../api/api";
+import { createOrder, getCartItems, OrderPayload } from "../api/api";
 import { toast } from "react-toastify";
 
 interface CartItem {
   _id: string;
+  productId?: string;
   title: string;
   price: number;
   quantity: number;
-  img1: string;
+  img1?: string;
+  images?: string[];
 }
 
 interface FormData {
@@ -62,10 +64,10 @@ function Checkout() {
     }
 
     setLoading(true);
-    const orderData = {
+    const orderData: OrderPayload = {
       userId: localStorage.getItem("userId"),
-      products: cartItems.map((item: any) => ({
-        images: item.images ?? (item.img1 ? [item.img1] : ['placeholder']),
+      products: cartItems.map((item) => ({
+        images: item.images?.length ? item.images : item.img1 ? [item.img1] : ["placeholder"],
         title: item.title,
         productId: item.productId ?? item._id,
         quantity: item.quantity,

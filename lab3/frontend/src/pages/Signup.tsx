@@ -1,6 +1,7 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import axios from "axios";
 import { signup } from "../api/api";
 
 const Signup = () => {
@@ -17,8 +18,11 @@ const Signup = () => {
       const response = await signup({ fullName, email, password });
       toast.success(response.data.message);
       setTimeout(() => navigate("/login"), 2000);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "An unexpected error occurred");
+    } catch (error: unknown) {
+      const message = axios.isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message
+        : undefined;
+      toast.error(message || "An unexpected error occurred");
     }
   };
 
@@ -70,7 +74,7 @@ const Signup = () => {
             type="submit"
             className="w-full p-3 bg-[#227f7f]  text-white font-medium rounded-md flex items-center justify-center space-x-2"
           >
-            
+
             <span>Sign Up</span>
           </button>
         </form>

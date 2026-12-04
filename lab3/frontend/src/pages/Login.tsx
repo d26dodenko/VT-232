@@ -1,6 +1,7 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import axios from "axios";
 import { login } from "../api/api";
 
 const Login = () => {
@@ -19,14 +20,13 @@ const Login = () => {
       localStorage.setItem("token", token);
       localStorage.setItem("userId", userId);
 
-    //   console.log("Extracted userId:", userId);
-
       toast.success(message);
       setTimeout(() => navigate("/"), 2000);
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "An unexpected error occurred"
-      );
+    } catch (error: unknown) {
+      const message = axios.isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message
+        : undefined;
+      toast.error(message || "An unexpected error occurred");
     }
   };
 

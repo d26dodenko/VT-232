@@ -87,9 +87,5 @@ test('rejects expired JWT token', async () => {
 });
 
 test('quality gate switch for unit failure demo', () => {
-  assert.notEqual(
-    process.env.FORCE_UNIT_FAIL,
-    '1',
-    'Simulated unit test failure to verify build job is skipped'
-  );
+  assert.fail('Intentional unit failure for quality gate demo');
 });

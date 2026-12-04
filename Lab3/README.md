@@ -1,181 +1,218 @@
-# E-Commerce Platform
+![CI/CD Status](https://github.com/d26dodenko/VT-232/actions/workflows/ci.yml/badge.svg?branch=BorchenkoLabTesting)
 
-## Overview
-This is a full-stack e-commerce platform that allows users to register, log in, add products to their cart, and place orders. The application consists of:
-- A **frontend** built with React and TypeScript.
-- A **backend** built with Node.js, Express, and MongoDB.
-- JWT-based authentication and bcrypt for password hashing.
+# Лабораторная работа №3. «Автоматизация UI-тестов и построение CI/CD-пайплайна с блокирующими quality gates»
+Цель работы
+---
+Освоить автоматизацию пользовательских сценариев веб-приложения с применением паттерна Page Object Model, построение пирамиды тестирования и настройку CI/CD-пайплайна с блокирующими проверками качества (quality gates), при которых падение тестов, недостаточное покрытие или критические уязвимости останавливают сборку и релиз.
 
-## Features
-### **User Authentication**
-- Register a new account with:
-  - Full Name
-  - Email Address (unique, validated)
-  - Password (hashed, minimum 8 characters)
-- Login with email and password.
-- JWT-based session management.
+---
 
-### **Cart Management**
-- Users can add products to their cart (authentication required).
-- Each cart item contains:
-  - Product ID
-  - Quantity (default: 1)
-  - User ID
-- Product availability is validated before adding.
+## 1. Тестируемое приложение
 
-### **Order Placement**
-- Users can place orders with authentication.
-- An order includes:
-  - User ID
-  - List of products with quantity and price
-  - Total price
-  - Shipping address
-  - Payment status (`Pending`, `Paid`, `Failed`)
-  - Order status (`Pending`, `Processing`, `Shipped`, `Delivered`)
-- The cart is cleared after placing an order.
+В качестве объекта тестирования выбран интернет-магазин **Edgistify Assignment
+** (https://github.com/Sajid788/edgistify-Assignment). Клиентская часть реализована на **React + TypeScript + Vite**,
+серверная — на **Node.js + Express** с базой данных **MongoDB**. Аутентификация построена на JWT, пароли хешируются
+через bcrypt.
 
-## Installation & Setup
+## 2. UI-автоматизация
 
-### Clone the Repository
-```sh
-git clone https://github.com/Sajid788/edgistify-Assignment.git
-cd backend
-cd frontend
+### 2.1. Структура проекта
+![Структура проекта](Lab3/assets/01_structure.png)
+
+---
+
+### 2.2. Page Object Model
+
+Для автоматизации интерфейса применён паттерн **Page Object Model (POM)**. Классы страниц инкапсулируют селекторы и
+пользовательские действия, а сценарии в `Lab3/tests/e2e/shop_flow.spec.cjs` описывают логику проверок и шаги через
+`test.step()`. Для каждого теста генерируются уникальные учётные данные пользователя, а перенаправление запросов
+со внешнего API на локальный backend выполняется в базовом классе через `page.route`.
+
+| Класс                | Файл              | Назначение                                                               |
+|----------------------|-------------------|--------------------------------------------------------------------------|
+| `BaseShopPage`       | `base_page.cjs`   | Базовый класс: навигация по маршрутам и перенаправление запросов на API   |
+| `RegistrationScreen` | `auth_pages.cjs`  | Регистрация нового аккаунта и проверка перехода на страницу входа         |
+| `SignInScreen`       | `auth_pages.cjs`  | Вход по логину и паролю, проверка редиректа и статуса сессии             |
+| `CatalogScreen`      | `shop_pages.cjs`  | Открытие каталога, поиск товара по запросу и добавление в корзину        |
+| `BagScreen`          | `shop_pages.cjs`  | Переход в корзину и запуск оформления заказа                             |
+| `OrderScreen`        | `shop_pages.cjs`  | Ввод адреса доставки и подтверждение заказа                             |
+| `TopBarComponent`    | `nav_page.cjs`    | Выход из учётной записи через панель навигации и проверка очистки токена |
+
+---
+
+### 2.3. Код E2E-тестов
+
+Файл `Lab3/tests/e2e/shop_flow.spec.cjs` содержит пользовательские сценарии (включая обязательные шаги задания и
+дополнительную негативную проверку входа с неверным паролем), оформленные через `test.step()`:
+
+```javascript
+test('E2E-02: Вход существующего пользователя', async ({ page, request }) => {
+  const user = await provisionUserViaApi(request, buildCandidateUser());
+
+  await test.step('Ввод логина и пароля', async () => {
+    await new SignInScreen(page).submitCredentials(user.email, user.password);
+  });
+
+  await test.step('Проверка редиректа и кнопки выхода', async () => {
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('button', { name: /logout/i })).toBeVisible();
+  });
+});
 ```
 
-### Backend Setup
-```sh
-cd backend
-npm install
-nodemon index.js
+### 2.4. Сценарии и фактические результаты
+| ID               | Сценарий        | Ожидаемый результат                                    | Cтатус |
+|------------------|-----------------|--------------------------------------------------------|--------|
+| E2E-01           | Регистрация нового аккаунта | Успешная отправка формы и редирект на `/login` | PASS   |
+| E2E-02           | Вход существующего пользователя | Переход на главную `/`, видна кнопка выхода| PASS   |
+| E2E-03           | Поиск товара в каталоге | Поле поиска доступно, найденный товар отображается    | FAIL   |
+| E2E-04           | Добавление товара в корзину | Товар добавлен в корзину, открывается страница`/cart` | PASS   |
+| E2E-05           | Оформление заказа | Адрес отправлен, выполнен переход на `/placed`         | PASS   |
+| E2E-06           | Выход из аккаунта | Переход на `/login`, JWT-токен удалён из `localStorage`| PASS   |
+| E2E-07           | Вход с неверным паролем  | Авторизация отклонена, пользователь остаётся на `/login` | PASS   |
+
+- Причина падения E2E-03: в базовой реализации каталога магазина отсутствует элемент поиска товаров; тест
+зафиксировал это несоответствие (Search field is missing in Catalog UI).
+
+**Общий отчёт Playwright**
+![Общий отчёт Playwright](Lab3/assets/02_e2e_summary.png)
+
+**Детали успешного E2E-сценария**
+![Успешный сценарий E2E](Lab3/assets/03_e2e_auth.png)
+
+**Детали упавшего сценария E2E-03**
+![Упавший сценарий E2E-03](Lab3/assets/04_e2e_fail.png)
+
+### 3. Пирамида тестирования
+              /\
+             /  \
+            / 7  \          E2E (сценарии в браузере)
+           /______\
+          /   6    \        Integration (HTTP API + БД)
+         /__________\
+        /     8      \      Unit (middleware и логика)
+       /______________\
+| Уровень | Количество | Доля | Что проверяется                                                 |
+|---------|------------|------|-----------------------------------------------------------------|
+| Unit  | 8          | 38%  | Проверка JWT middleware (protect), валидация заголовков/токенов |
+| Integration  | 6          | 29%  | Взаимодействие маршрутов API, авторизации и базы данных         |
+| E2E  | 7          | 33%  | Пользовательские сценарии в Chromium через Playwright           |
+| Всего  | 21         | 100% | Итог всех уровней                                               |
+- Обоснование распределения: Unit-тесты образуют основание пирамиды: они быстро проверяют отдельные функции и
+ветви логики без поднятия сервера и браузера, поэтому идеально подходят для запуска на каждый коммит.
+Integration-тесты проверяют совместную работу модулей, роутов и БД, а E2E-тесты проверяют сквозные сценарии в
+браузере и обходятся дороже в поддержке. В учебном проекте доля E2E выше классических ~10% из-за набора
+обязательных пользовательских сценариев, тогда как при развитии проекта приоритетно наращивается число unit-тестов.
+---
+### 3.1. Unit-тестирование и покрытие кода
+В файле `Lab3/tests/unit/auth_guard.test.cjs` реализованы модульные тесты проверки JWT-авторизации с использованием
+node:test и assert, а замер покрытия выполняется через c8 с порогом не ниже 80%.
+
+**Вывод команды npm run test:coverage с таблицей покрытия.**
+![Unit-тесты и покрытие c8](Lab3/assets/05_unit_coverage.png)
+---
+### 3.2. Integration-тестирование
+Реализация: Lab3/tests/integration/shop_api.test.cjs. Интеграционные тесты проверяют работу серверных
+эндпоинтов и взаимодействие с хранилищем данных.
+
+**Вывод команды npm run test:integration**
+![Результаты integration-тестов](Lab3/assets/06_integration_pass.png)
+---
+### 4. CI/CD и quality gates
+Конфигурация GitHub Actions: `.github/workflows/ci.yml.` Репозиторий: `VT-232`, ветка `BorchenkoLabTesting`.
+
+### 4.1. Структура пайплайна
 ```
-
-### Frontend Setup
-```sh
-cd frontend
-npm install
-npm run dev
+Push / Pull Request
+       │
+       ├──> lint-and-unit (Lint + Unit + Coverage >= 80%)   ──┐
+       └──> security-gate (Audit critical vulnerabilities) ───┼──> build ──> integration-and-e2e
 ```
+- Пайплайн запускается при `push` и `pull_request` (для локальной быстрой проверки перед коммитом дополнительно можно
+использовать `pre-commit` с запуском линтера и unit-тестов). Jobs `lint-and-unit` и `security-gate` выполняются
+параллельно; `build` зависит от обоих через `needs` и не стартует при падении любой из этих проверок; следом за
+сборкой запускается `integration-and-e2e`.
+---
+### 4.2. Механизмы блокировки
+| Gate | Условие успеха       | Механизм блокировки                                                            |
+|--|--------|--------------------------------------------------------------------------------|
+| Lint & Unit | Линтер без ошибок, все unit-тесты PASS | Ненулевой код выхода переводит `build` и последующие стадии в `skipped`        |
+| Coverage | Покрытие ≥ 80% по метрикам | `--check-coverage` с порогами 80 роняет job при значении ниже порога           |
+| Security | Отсутствие `critical` уязвимостей | Проверка `metadata.vulnerabilities.critical` в отчёте `npm audit`              | 
+| Integration / E2E | Прохождение проверок и стадий | Цепочка зависимостей needs и обязательные проверки статуса в `Branch Protection` |
+### 4.3. Артефакты, Badge и Branch Protection
+- Артефакты: в каждом запуске workflow сохраняются отчёты покрытия (`unit-and-coverage-report`), отчёт проверки
+безопасности (`security-audit-report`) и отчёт Playwright (`e2e-test-report`).
 
+- Badge: добавлен в начало этого `README.md` и отображает актуальный статус workflow для моей ветки.
 
-## Project Structure
-### **Backend (`backend/` directory)**
-```
-backend/
-├── config/
-│   ├── db.js  # MongoDB connection setup
-│
-├── controllers/
-│   ├── CartController.js
-│   ├── OrderController.js
-│   ├── ProductController.js
-│   ├── UserController.js
-│
-├── middleware/
-│   ├── authentication.js # JWT verification middleware
-│
-├── models/
-│   ├── CartModel.js
-│   ├── OrderModel.js
-│   ├── ProductModel.js
-│   ├── UserModel.js
-│
-├── routes/
-│   ├── CartRoutes.js
-│   ├── OrderRoutes.js
-│   ├── ProductRoutes.js
-│   ├── UserRoutes.js
-│
-├── .env  # Environment variables
-├── index.js  # Main server file
-```
+- Branch Protection: в настройках репозитория (Settings → Branches → Branch protection rules) для ветки `main`
+настроена защита с обязательными проверками статуса CI перед слиянием.
+- 
+Список опубликованных артефактов (Artifacts) на странице завершённого запуска в GitHub Actions.
+![Артефакты CI](Lab3/assets/07_ci_artifacts.png)
 
-### **Frontend (`frontend/src/` directory)**
-```
-frontend/src/
-├── api/
-│   ├── api.ts  # Handles API requests
-│
-├── components/
-│   ├── Navbar.tsx  # Navigation bar
-│
-├── pages/
-│   ├── Cart.tsx
-│   ├── Checkout.tsx
-│   ├── Login.tsx
-│   ├── PlacedOrder.tsx
-│   ├── Product.tsx
-│   ├── ProductDetails.tsx
-│   ├── Signup.tsx
-│
-├── routes/
-│   ├── index.tsx  # Defines routes
-│
-├── App.tsx  # Main App component
-├── main.tsx  # Application entry point
-```
+**Отображение badge статуса CI в шапке README.md и настройки защиты ветки main (Branch protection rules)**
 
-## Installation
-### **Prerequisites**
-- Node.js & npm
-- MongoDB
+![Badge и Branch Protection](Lab3/assets/08_badge_and_protection.png)
+---
+## 5. Экспериментальная проверка блокирующих quality gates
+### 5.1. Падение unit-теста → build имеет статус skipped
+При срабатывании ошибки в unit-тесте job lint-and-unit завершается со статусом failure, а зависимый job build
+(и следующие за ним этапы) пропускается со статусом skipped.
 
-### **Backend Setup**
-```bash
-cd backend
-npm install
-npm start  # Runs the backend server
-```
+**lint-and-unit Fail, а build имеет статус Skipped.**
+![Unit упал - Build skipped](Lab3/assets/09_unit_fail_build_skipped.png)
 
-### **Frontend Setup**
-```bash
-cd frontend
-npm install
-npm run dev  # Runs the frontend development server
-```
+### 5.2. Покрытие ниже 80% → провал пайплайна
+При снижении покрытия тестами ниже 80% утилита c8 с флагом --check-coverage завершает выполнение с
+ненулевым кодом возврата и роняет job.
 
-## API Endpoints
-### **User Authentication**
-- `POST /api/users/register` - Register a new user
-- `POST /api/users/login` - User login
+**ошибка порога покрытия < 80%**
+![Coverage ниже 80%](Lab3/assets/10_coverage_fail.png)
 
-### **Cart Management**
-- `POST /api/cart/add` - Add product to cart (authentication required)
-- `GET /api/cart/` - Get user's cart items
-- `DELETE /api/cart/:id` - Remove item from cart
+### 5.3. Критическая уязвимость → провал пайплайна
+При выявлении критической уязвимости (critical > 0) проверка безопасности завершается с кодом 1 и блокирует
+дальнейшее выполнение пайплайна.
 
-### **Order Management**
-- `POST /api/orders/place` - Place an order
-- `GET /api/orders/` - Get user's order history
+![Критическая уязвимость](Lab3/assets/11_security_fail.png)
 
-## Technologies Used
-- **Frontend:** React, TypeScript, Axios
-- **Backend:** Node.js, Express, MongoDB, Mongoose
-- **Authentication:** JWT, bcrypt.js
-- **Styling:** CSS, Tailwind (if used)
+### 5.4. Возврат к штатному режиму
+После проведения демонстраций временные тестовые падения и изменённые пороги убираются, чтобы ветка
+BorchenkoLabTesting оставалась в чистом рабочем состоянии.
 
-## Future Enhancements
-- Implement payment gateway integration (e.g., Stripe, PayPal)
-- Add admin panel for managing products and orders
-- Improve UI/UX with animations and better styling
+**Прогон после отката демонстрационных ошибок**
+![Возврат к штатному режиму](Lab3/assets/12_restored_run.png)
 
-## License
-This project is licensed under the MIT License
+### Выводы
+В результате работы реализованы UI-тесты с применением паттерна Page Object Model, модульные и интеграционные
+проверки, выстроена пирамида тестирования и настроен CI/CD-пайплайн с блокирующими quality gates. Автоматические
+проверки покрытия (≥ 80%), критических уязвимостей и статуса тестов предотвращают переход дефектного или
+небезопасного кода на последующие стадии и в целевую ветку.
 
-## 📌 Application ScreenShots
-![Screenshot 2025-02-12 190804](https://github.com/user-attachments/assets/9fbbffab-1896-4b8a-8b3c-77c0bf7f53f3)
-![image](https://github.com/user-attachments/assets/6ce8da37-acef-4a47-a473-12d67ef8a9ec)
-![image](https://github.com/user-attachments/assets/1cb4b815-995f-4ad2-96b6-419cfebb3730)
-![image](https://github.com/user-attachments/assets/5ee849cf-2452-46de-87e4-dae16bd46706)
-![image](https://github.com/user-attachments/assets/72b51071-49d6-456b-a05f-f092d1533ebb)
-![image](https://github.com/user-attachments/assets/18d30e55-9616-4bc2-9fa9-e24c6b50cc9b)
-![image](https://github.com/user-attachments/assets/53e0fbbe-78b3-40fc-849d-ab8b67b37b6e)
+### Контрольные вопросы
 
+---
+**1. Что такое пирамида тестирования и почему она важна?**
 
+_Ответ:_ это модель распределения тестов по уровням: внизу много быстрых unit-тестов, посередине — интеграционные тесты,
+на вершине — немногочисленные сквозные E2E-тесты. Она важна, поскольку обеспечивает быструю обратную связь,
+снижает затраты на сопровождение тестов и не позволяет перегружать проект медленными и хрупкими проверками через UI.
 
+**2. Какие паттерны автоматизации UI вы знаете?**
 
+_Ответ:_ Page Object Model (POM), Page Component / Page Factory, Screenplay Pattern, Fluent Page Object и Data-Driven /
+Fixtures подходы.
 
+**3. Что такое quality gates и зачем они нужны?**
 
+_Ответ:_ это автоматические пороговые проверки в CI/CD (минимальное покрытие кода, отсутствие критических уязвимостей,
+успешный линт и прохождение тестов). Они нужны, чтобы автоматически останавливать сборку, слияние или релиз при
+нарушении заданных критериев качества и безопасности.
 
+**4. Почему unit-тесты запускаются на каждый коммит, integration — после сборки, а E2E — перед релизом?**
 
-
+_Ответ:_ Unit-тесты быстрые и изолированные, поэтому их запускают на каждый коммит/PR для мгновенной проверки логики.
+Integration-тесты проверяют совместную работу модулей, сервисов и БД на собранном коде/окружении после сборки.
+E2E-тесты самые долгие и затратные, так как проверяют полный пользовательский путь в браузере, поэтому их запускают
+на готовой сборке перед слиянием и релизом.

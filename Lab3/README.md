@@ -17,7 +17,7 @@
 ## 2. UI-автоматизация
 
 ### 2.1. Структура проекта
-![Структура проекта](Lab3/assets/01_structure.png)
+![Структура проекта](assets/01_structure.png)
 
 ---
 
@@ -75,13 +75,13 @@ test('E2E-02: Вход существующего пользователя', asy
 зафиксировал это несоответствие (Search field is missing in Catalog UI).
 
 **Общий отчёт Playwright**
-![Общий отчёт Playwright](Lab3/assets/02_e2e_summary.png)
+![Общий отчёт Playwright](assets/02_e2e_summary.png)
 
 **Детали успешного E2E-сценария**
-![Успешный сценарий E2E](Lab3/assets/03_e2e_auth.png)
+![Успешный сценарий E2E](assets/03_e2e_auth.png)
 
 **Детали упавшего сценария E2E-03**
-![Упавший сценарий E2E-03](Lab3/assets/04_e2e_fail.png)
+![Упавший сценарий E2E-03](assets/04_e2e_fail.png)
 
 ### 3. Пирамида тестирования
               /\
@@ -109,14 +109,14 @@ Integration-тесты проверяют совместную работу мо
 node:test и assert, а замер покрытия выполняется через c8 с порогом не ниже 80%.
 
 **Вывод команды npm run test:coverage с таблицей покрытия.**
-![Unit-тесты и покрытие c8](Lab3/assets/05_unit_coverage.png)
+![Unit-тесты и покрытие c8](assets/05_unit_coverage.png)
 ---
 ### 3.2. Integration-тестирование
 Реализация: Lab3/tests/integration/shop_api.test.cjs. Интеграционные тесты проверяют работу серверных
 эндпоинтов и взаимодействие с хранилищем данных.
 
 **Вывод команды npm run test:integration**
-![Результаты integration-тестов](Lab3/assets/06_integration_pass.png)
+![Результаты integration-тестов](assets/06_integration_pass.png)
 ---
 ### 4. CI/CD и quality gates
 Конфигурация GitHub Actions: `.github/workflows/ci.yml.` Репозиторий: `VT-232`, ветка `BorchenkoLabTesting`.
@@ -150,11 +150,11 @@ Push / Pull Request
 настроена защита с обязательными проверками статуса CI перед слиянием.
 - 
 Список опубликованных артефактов (Artifacts) на странице завершённого запуска в GitHub Actions.
-![Артефакты CI](Lab3/assets/07_ci_artifacts.png)
+![Артефакты CI](assets/07_ci_artifacts.png)
 
 **Отображение badge статуса CI в шапке README.md и настройки защиты ветки main (Branch protection rules)**
 
-![Badge и Branch Protection](Lab3/assets/08_badge.png)
+![Badge и Branch Protection](assets/08_badge.png)
 ---
 ## 5. Экспериментальная проверка блокирующих quality gates
 ### 5.1. Падение unit-теста → build имеет статус skipped
@@ -162,14 +162,14 @@ Push / Pull Request
 (и следующие за ним этапы) пропускается со статусом skipped.
 
 **lint-and-unit Fail, а build имеет статус Skipped.**
-![Unit упал - Build skipped](Lab3/assets/09_unit_fail_build_skipped.png)
+![Unit упал - Build skipped](assets/09_unit_fail_build_skipped.png)
 
 ### 5.2. Покрытие ниже 80% → провал пайплайна
 При снижении покрытия тестами ниже 80% утилита c8 с флагом --check-coverage завершает выполнение с
 ненулевым кодом возврата и роняет job.
 
 **ошибка порога покрытия < 80%**
-![Coverage ниже 80%](Lab3/assets/10_coverage_fail.png)
+![Coverage ниже 80%](assets/10_coverage_fail.png)
 
 ### 5.3. Критическая уязвимость → провал пайплайна
 
@@ -178,14 +178,14 @@ Push / Pull Request
 - CRLF-инъекция через неэкранированные имена полей и файлов multipart (`GHSA-hmw2-7cc7-3qxx`).
 
 При проверке отчёта аудита по полю `metadata.vulnerabilities.critical` (`critical > 0`) шаг проверки безопасности завершается с ненулевым кодом возврата и блокирует дальнейшее выполнение пайплайна (в частности, стадию `build` и последующие этапы).
-![Критическая уязвимость](Lab3/assets/11_security_fail.png)
+![Критическая уязвимость](assets/11_security_fail.png)
 
 ### 5.4. Возврат к штатному режиму
 После проведения демонстраций временные тестовые падения и изменённые пороги убираются, чтобы ветка
 BorchenkoLabTesting оставалась в чистом рабочем состоянии.
 
 **Прогон после отката демонстрационных ошибок**
-![Возврат к штатному режиму](Lab3/assets/12_restored_run.png)
+![Возврат к штатному режиму](assets/12_restored_run.png)
 
 ### Выводы
 В результате работы реализованы UI-тесты с применением паттерна Page Object Model, модульные и интеграционные

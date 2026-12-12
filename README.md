@@ -1,3 +1,4 @@
+![CI Pipeline](https://github.com/darya-5/VT-232/actions/workflows/ci.yml/badge.svg?branch=agafonova_darya)
 # Лабораторная работа №1 <br> Составление тест-кейсов для готового кода. Качество ПО и место тестирования в жизненном цикле
 ## Цель работы
 

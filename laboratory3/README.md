@@ -40,8 +40,8 @@ GitHub Actions CI/CD.
 
 ### 2.1. Структура проекта
 
-![img_1.png](assets/img_20.png)
-![img.png](assets/img_19.png)
+![img_1.png](../assets/img_20.png)
+![img.png](../assets/img_19.png)
 
 ---
 
@@ -105,15 +105,15 @@ E2E-06.
 
 HTML-отчёт Playwright: общий список тестов.
 
-![img_2.png](assets/img_21.png)
+![img_2.png](../assets/img_21.png)
 
 Детали E2E-03: ERROR
 
-![img_3.png](assets/img_22.png)
+![img_3.png](../assets/img_22.png)
 
 Детали E2E-01: PASS
 
-![img_4.png](assets/img_23.png)
+![img_4.png](../assets/img_23.png)
 
 ---
 
@@ -159,7 +159,7 @@ HTML-отчёт Playwright: общий список тестов.
 
 Все четыре метрики покрытия равны **100%** при обязательном пороге 80%.
 
-![img_5.png](assets/img_24.png)
+![img_5.png](../assets/img_24.png)
 
 ---
 
@@ -177,7 +177,7 @@ HTML-отчёт Playwright: общий список тестов.
 | Защита корзины авторизацией            | PASS      |
 | Сохранение корзины и заказа в MongoDB  | PASS      |
 
-![img_6.png](assets/img_25.png)
+![img_6.png](../assets/img_25.png)
 
 **Итого: 6 из 6 успешных тестов.**
 
@@ -253,7 +253,7 @@ build:
 | E2E         | FAIL      | 5/6; отсутствует поиск товара                      |
 | Build       | SKIPPED   | Не выполнены обязательные проверки (security, e2e) |
 
-![img_1.png](assets/img_28.png)
+![img_1.png](../assets/img_28.png)
 
 Итого: 24 из 25 автоматизированных тестов (96%) успешны. Lint и security — отдельные проверки, не входящие в число 25
 тестов. Красный статус всего CI соответствует обнаруженным проблемам и работе блокирующих gates.
@@ -281,7 +281,7 @@ git commit -m "Демонстрация Unit quality gate"
 git push origin VitaliyKurbanov-All
 ```
 
-![img.png](assets/img_26.png)
+![img.png](../assets/img_26.png)
 
 ## 5.2. Покрытие ниже 80% → failure
 
@@ -299,7 +299,7 @@ git commit -m "Демонстрация Coverage quality gate"
 git push origin VitaliyKurbanov-All
 ```
 
-![img_2.png](assets/img_27.png)
+![img_2.png](../assets/img_27.png)
 
 ## 5.3. Критические уязвимости → failure
 
@@ -319,7 +319,7 @@ git push origin VitaliyKurbanov-All
 
 ## 5.4. Lint
 
-![img_1.png](assets/img_30.png)
+![img_1.png](../assets/img_30.png)
 
 ESLint не обнаружил ошибок в исходном коде frontend при текущей конфигурации. Job `lint` завершился успешно.
 
@@ -329,7 +329,7 @@ ESLint не обнаружил ошибок в исходном коде fronten
 отсутствует элемент поиска в каталоге. Тест зафиксировал это несоответствие. Job `e2e` завершился с кодом 1, job
 `build` перешёл в статус `skipped`.
 
-![img_3.png](assets/img_32.png)
+![img_3.png](../assets/img_32.png)
 
 ## 5.6. Возврат к штатному режиму.
 
@@ -337,13 +337,13 @@ ESLint не обнаружил ошибок в исходном коде fronten
 unit-тестов, без искусственных падений и изменения порога покрытия. Блокировки из-за
 реальных дефектов сохраняются
 
-![img_2.png](assets/img_31.png)
+![img_2.png](../assets/img_31.png)
 
 ## 5.7. Badge и branch protection
 
 Badge статуса CI добавлен в начало настоящего README и привязан к ветке `VitaliyKurbanov-All`:
 
-![img.png](assets/img_29.png)
+![img.png](../assets/img_29.png)
 
 ```markdown
 ![CI/CD Status](https://github.com/d26dodenko/VT-232/actions/workflows/ci.yml/badge.svg?branch=VitaliyKurbanov-All)

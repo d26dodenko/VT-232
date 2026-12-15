@@ -114,7 +114,7 @@ def test_case_over_24_hours():
 
 #### Задание 5: Запустить тесты командой `pytest -v`:
 
-![img.png](assets/complete_tests.png)
+![img.png](../assets/complete_tests.png)
 
 #### Задание 6: Сделать вывод: какие ветви кода покрыты, какие риски остались, почему тестирование важно для качества.
 

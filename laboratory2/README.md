@@ -70,10 +70,10 @@ Postman и доступа в интернет.
 ### Задание 1: Создайте в Postman коллекцию LabAPI_<Фамилия> с переменными окружения (baseUrl, token, bookingId) и папками по ресурсам: Auth, Booking, Health.
 
 Создал переменную окружения LabAPI_Env.
-![img_3.png](assets/img_3.png)
+![img_3.png](../assets/img_3.png)
 
 Далее создал коллекцию LabAPI_Kurbanov. Внутри коллекции создал директории Auth, Booking, Health.
-![img_1.png](assets/img_1.png)
+![img_1.png](../assets/img_1.png)
 
 ---
 
@@ -94,11 +94,11 @@ Postman и доступа в интернет.
 
 Далее добавляю их в PostMan
 
-![img.png](assets/img_5.png)
+![img.png](../assets/img_5.png)
 
 И запускаю всю коллекцию
 
-![img.png](assets/img_6.png)
+![img.png](../assets/img_6.png)
 
 Все тесты прошли успешно
 
@@ -109,19 +109,19 @@ Postman и доступа в интернет.
 Написал скрипт Post-Response в котором сохраняю токен в переменную окружения. После отправки запроса видим уведомление
 об успешном прохождении скрипта.
 
-![img.png](assets/img.png)
+![img.png](../assets/img.png)
 
 Проверяем переменную окружения и видим токен авторизации.
 
-![img_4.png](assets/img_4.png)
+![img_4.png](../assets/img_4.png)
 
 Теперь написал скрипт для автоматизации сохранения bookingId
 
-![img.png](assets/img_7.png)
+![img.png](../assets/img_7.png)
 
 После отработки метода видим, что значение сохранилось в переменной окружения
 
-![img.png](assets/img_8.png)
+![img.png](../assets/img_8.png)
 
 ---
 
@@ -160,7 +160,7 @@ Postman и доступа в интернет.
 
 #### Граничный тест, цена = 0
 
-![img.png](assets/img_9.png)
+![img.png](../assets/img_9.png)
 
 Ожидаемый результат: HTTP 400 Bad Request
 
@@ -170,7 +170,7 @@ Postman и доступа в интернет.
 
 #### Позитивный тест, создание бронирования
 
-![img.png](assets/img_10.png)
+![img.png](../assets/img_10.png)
 
 Ожидаемый результат: HTTP 200 OK, JSON с полем bookingid
 
@@ -180,7 +180,7 @@ Postman и доступа в интернет.
 
 #### Негативный тест, обновление без авторизации
 
-![img.png](assets/img_11.png)
+![img.png](../assets/img_11.png)
 
 Ожидаемый результат: HTTP 403 Forbidden
 
@@ -217,23 +217,23 @@ pm.test("Код ответа содержит ошибку", () => {
 
 Чтобы проверить работоспособность всей цепочки LabAPI_Курбанов, запущу коллекцию с переменной окружения LabAPI_Env.
 
-![img.png](assets/img_12.png)
+![img.png](../assets/img_12.png)
 
 По итогам видим, что вся цепочка работает успешно, за 18,5 секунды было выполнено 66 тестов из которых 6 провались.
 
 Ниже прикрепляю все выполненные тесты.
 
-![img_13.png](assets/img_13.png)
+![img_13.png](../assets/img_13.png)
 
-![img_14.png](assets/img_14.png)
+![img_14.png](../assets/img_14.png)
 
-![img_15.png](assets/img_15.png)
+![img_15.png](../assets/img_15.png)
 
-![img_16.png](assets/img_16.png)
+![img_16.png](../assets/img_16.png)
 
-![img_17.png](assets/img_17.png)
+![img_17.png](../assets/img_17.png)
 
-![img_18.png](assets/img_18.png)
+![img_18.png](../assets/img_18.png)
 
 ---
 

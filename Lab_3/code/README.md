@@ -1,0 +1,1 @@
+![CI/CD Pipeline](https://github.com/Gger206/VT-232/actions/workflows/ci.yml/badge.svg)

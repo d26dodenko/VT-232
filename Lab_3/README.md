@@ -1,4 +1,4 @@
-![CI/CD Pipeline](https://github.com/Gger206/VT-232/actions/workflows/ci.yml/badge.svg)
+![CI/CD Status](https://github.com/d26dodenko/VT-232/actions/workflows/ci.yml/badge.svg?branch=LantcevArtem)
 
 # Лабораторная работа №3
 ## Автоматизация UI-тестов и построение CI/CD-пайплайна с блокирующими quality gates

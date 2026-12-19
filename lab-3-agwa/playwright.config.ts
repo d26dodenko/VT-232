@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
   timeout: 60000,
-  retries: 1,
+  retries: 0,
   use: {
     baseURL: 'https://automationexercise.com',
     headless: true,

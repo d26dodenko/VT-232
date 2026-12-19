@@ -7,7 +7,7 @@ import { ProductsPage } from './ProductsPage';
 import { CartPage } from './CartPage';
 import { CheckoutPage } from './CheckoutPage';
 
-const TEST_EMAIL = `abdo${Date.now()}@test.com`;
+const TEST_EMAIL = 'abdo_ci_test_2@test.com';
 const TEST_PASSWORD = 'Test1234';
 
 let context: BrowserContext;

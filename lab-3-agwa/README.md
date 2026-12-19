@@ -1,17 +1,19 @@
-# Lab 3 — UI Automation & CI/CD
+# UI Tests — Automation Exercise
 
-Выполнил: Агва Абдельрахман, ВТ-232
+![CI Pipeline](https://github.com/d26dodenko/VT-232/actions/workflows/ci.yml/badge.svg)
 
-## Part 1: UI Tests (Playwright)
-- 6 E2E тестов на Automation Exercise
-- Page Object Model
-- Результат: 6/6 passed
+## Описание
+6 E2E-тестов на Playwright для приложения Automation Exercise (https://automationexercise.com).
 
-## Part 2: Test Pyramid
-- Unit: 70%
-- Integration: 20%
-- E2E: 10%
+## Сценарии
+1. Регистрация пользователя
+2. Вход в систему
+3. Поиск товара
+4. Добавление товара в корзину
+5. Оформление заказа
+6. Выход из системы
 
-## Part 3: CI/CD
-- GitHub Actions workflow (.github/workflows/ci.yml)
-- Quality Gates: coverage >= 80%, security scan, E2E
+## Запуск
+```bash
+npm install
+npx playwright test

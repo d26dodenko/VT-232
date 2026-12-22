@@ -1,0 +1,28 @@
+{
+	"id": "d5b03051-1c99-428d-9b36-c2b5f4c26208",
+	"name": "LabAPI_Env",
+	"values": [
+		{
+			"key": "baseUrl",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "bookingId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		}
+	],
+	"color": null,
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2026-12-22T22:02:12.956Z",
+	"_postman_exported_using": "Postman/12.42.2"
+}

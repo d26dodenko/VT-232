@@ -130,7 +130,7 @@ def test_zero_amount_zero_distance():
 ```
 ## Задание 4. Результаты запуска
 Команда: pytest -v
-https://pyteРезультат
+![Результат выполнения тестов](pytest_result.png)
 
 : 14 passed in 0.07s — все тесты пройдены успешно.
 
